@@ -2,15 +2,27 @@
 
 import React from 'react'
 import Image from 'next/image'
+import { CustomButtonProps } from '@/.next/types';
 
-const CustomButton = () => {
+
+const CustomButton = ({ title, containerStyles, handelClick, btnType, textStyle, rightIcon }: CustomButtonProps) => {
   return (
     <button 
         disabled={false}
-        type='button'
-        className={`custom-btn`}
-        onClick={() => {}}>
-            <span className={`flex-1`}>Custom Button</span>
+        type={btnType || 'button'}
+        className={`custom-btn ${containerStyles || ''}`}
+        onClick={handelClick}>
+            <span className={`flex-1 ${textStyle}`}> {title} </span>
+            {rightIcon &&(
+              <div className='relative w-6 h-6'>
+                <Image
+                  src={rightIcon}
+                  alt='right icon'
+                  fill
+                  className='object-contain'
+                />
+              </div>
+            )}
     </button>
   )
 }
