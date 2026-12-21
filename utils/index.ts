@@ -88,3 +88,18 @@ export const calculateCarRent = (mpg_city: number,year: number) => {
     basePricePerDay + mileageRate + ageRate
   ).toFixed(0);
 };
+
+export const generateCarImageUrl = (car: CarProps, angle?: string) => {
+  const url = new URL("https://api.auto.dev/photos/{VIN}");
+  const { make, model, year } = car;
+
+  url.searchParams.append('customer', process.env.AUTO_DEV_API_KEY || '');
+  url.searchParams.append('make', make);
+  url.searchParams.append('modelFamily', model.split(" ")[0]);
+  url.searchParams.append('zoomType', 'fullscreen');
+  url.searchParams.append('modelYear', `${year}`);
+  url.searchParams.append('zoomLevel', '1');
+  url.searchParams.append('angle', `${angle}`);
+
+  return `${url}`;
+} 

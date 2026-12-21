@@ -2,7 +2,7 @@
 "use client";
 
 import React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { calculateCarRent } from "@/utils";
 import CustomButton from "./CustomButton";
@@ -39,6 +39,68 @@ const CarCard = ({ car }: CarCardProps) => {
 
   const rentalPrice = calculateCarRent(mpg_city ?? 0, year);
 
+
+const [carImage, setCarImage] = useState<string | null>(null);
+const [imageLoading, setImageLoading] = useState(true);
+const [imageError, setImageError] = useState("");
+
+useEffect(() => {
+  let cancelled = false;
+
+  const loadCarImage = async () => {
+    setImageLoading(true);
+    setImageError("");
+    setCarImage(null);
+
+    try {
+      const params = new URLSearchParams({
+        make: car.make,
+        model: car.model,
+        year: String(car.year),
+      });
+
+      const response = await fetch(
+        `/api/car-photos?${params.toString()}`
+      );
+
+      const result = await response.json();
+
+      console.log("Car photo API result:", result);
+
+      if (!response.ok) {
+        throw new Error(result.error || "Could not load car image");
+      }
+
+      if (!result.photos?.length) {
+        throw new Error("No photos available for this car");
+      }
+
+      if (!cancelled) {
+        setCarImage(result.photos[0]);
+      }
+    } catch (error) {
+      console.error("Car image loading failed:", error);
+
+      if (!cancelled) {
+        setImageError(
+          error instanceof Error ? error.message : "Image loading failed"
+        );
+      }
+    } finally {
+      if (!cancelled) {
+        setImageLoading(false);
+      }
+    }
+  };
+
+  loadCarImage();
+
+  return () => {
+    cancelled = true;
+  };
+}, [car.make, car.model, car.year]);
+
+
   return (
     <div className="car-card group">
       {/* Car name */}
@@ -60,14 +122,27 @@ const CarCard = ({ car }: CarCardProps) => {
       </p>
 
       {/* Car image */}
-      <div className="relative w-full h-40 my-3">
-        <Image
-          src="/hero.png"
-          alt={`${make} ${model}`}
-          fill
-          className="object-contain"
-        />
+
+      <div className="relative w-full h-40 rounded-lg bg-gray-100">
+        {imageLoading ? (
+          <p className="flex h-full items-center justify-center text-gray-500">
+            Loading car image...
+          </p>
+        ) : carImage ? (
+          <Image
+            src={carImage}
+            alt={`${car.make} ${car.model}`}
+            fill
+            sizes="(max-width: 768px) 100vw, 33vw"
+            className="object-contain"
+          />
+        ) : (
+          <p className="flex h-full items-center justify-center p-3 text-center text-sm text-red-500">
+            {imageError || "No image available"}
+          </p>
+        )}
       </div>
+
 
       {/* Car specifications and button */}
       <div className="relative flex w-full mt-2">
